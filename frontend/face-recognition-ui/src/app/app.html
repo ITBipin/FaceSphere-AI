@@ -1,0 +1,25 @@
+<mat-toolbar class="top-nav">
+  <a class="brand" routerLink="/dashboard">
+    <mat-icon>face</mat-icon>
+    <span>FaceSphere AI</span>
+    <span class="badge">MVP</span>
+  </a>
+
+  <nav class="nav-links">
+    @for (item of navItems; track item.path) {
+      <a
+        mat-button
+        [routerLink]="item.path"
+        routerLinkActive="active-link"
+        class="nav-item"
+      >
+        <mat-icon>{{ item.icon }}</mat-icon>
+        <span>{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+</mat-toolbar>
+
+<main class="app-main">
+  <router-outlet />
+</main>

@@ -1,0 +1,67 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: facesphere-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "FaceSphere!Strong2026"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'FaceSphere!Strong2026' -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  face-ai-service:
+    build:
+      context: ../face-ai-service
+      dockerfile: Dockerfile
+    container_name: facesphere-ai
+    ports:
+      - "8000:8000"
+    volumes:
+      - ai_model_cache:/app/model_cache
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  backend-api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: facesphere-api
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      face-ai-service:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=FaceRecognitionDB;User Id=sa;Password=FaceSphere!Strong2026;TrustServerCertificate=True;"
+      FaceAiService__BaseUrl: "http://face-ai-service:8000"
+      Database__AutoMigrateOnStartup: "true"
+      UseHttpsRedirection: "false"
+    ports:
+      - "5080:8080"
+    volumes:
+      - registered_faces:/app/AppData/RegisteredFaces
+
+  frontend:
+    build:
+      context: ../frontend/face-recognition-ui
+      dockerfile: Dockerfile
+    container_name: facesphere-ui
+    depends_on:
+      - backend-api
+    ports:
+      - "4200:80"
+
+volumes:
+  sqlserver_data:
+  ai_model_cache:
+  registered_faces:

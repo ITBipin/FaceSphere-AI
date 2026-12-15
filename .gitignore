@@ -1,0 +1,28 @@
+# Python AI Service
+face-ai-service/.venv/
+face-ai-service/model_cache/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+*.env.local
+
+# .NET 10 Backend
+**/bin/
+**/obj/
+*.user
+*.suo
+*.Cache
+backend/FaceRecognition.API/AppData/
+
+# Angular / Node
+**/node_modules/
+**/dist/
+**/.angular/
+npm-debug.log*
+
+# IDEs & OS
+.vs/
+.idea/
+.DS_Store
+Thumbs.db
